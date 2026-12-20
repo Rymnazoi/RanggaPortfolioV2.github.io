@@ -1,3 +1,3 @@
 # PortfolioV2
 
-https://github.com/Rymnazoi/PortfolioV2.git
+RanggaPortfolioV2.github.io
