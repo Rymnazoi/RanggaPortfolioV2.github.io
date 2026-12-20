@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects | Rangga Sukma Aditya</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/subpage.css">
+  <link rel="stylesheet" href="css/projects.css">
+  <link rel="stylesheet" href="css/dock.css">
+</head>
+<body class="subpage page-projects">
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="line" aria-hidden="true"></div>
+  <img class="glow glow--left" src="assets/img/light.svg" alt="">
+  <img class="glow glow--right" src="assets/img/light.svg" alt="">
+  <img class="shade-edge shade-edge--left" src="assets/img/vignette-left.svg" alt="">
+  <img class="shade-edge shade-edge--right" src="assets/img/vignette-right.svg" alt="">
+
+  <a class="back" href="index.html" aria-label="Back to home">
+    <img src="assets/icons/back.svg" alt="">
+  </a>
+
+  <main class="stage">
+    <h1 class="title">PROJECTS</h1>
+
+    <ul class="cards">
+      <li class="card card--cinebyte">
+        <article class="card__face" aria-labelledby="cinebyte-title">
+          <img class="card__paper" src="assets/img/projects/paper-blue.webp" alt="">
+          <h2 class="part card__title" id="cinebyte-title">CINEBYTE</h2>
+          <div class="part card__shot"><img src="assets/img/projects/shot-cinebyte.webp" alt="CineByte app screens: home, search, movie details and showtimes"></div>
+          <p class="part card__tags">UI/UX, Figma, Mobile</p>
+          <p class="part card__desc">An interactive prototype uniting showtimes and ticketing across theater platforms, with food and drink ordering for the chosen theater.</p>
+          <dl class="part card__details">
+            <div><dt>Format :</dt> <dd>Interactive Figma prototype</dd></div>
+            <div><dt>Flow :</dt> <dd>Showtimes, tickets, in-app food and beverage orders</dd></div>
+            <div><dt>Idea :</dt> <dd>One app instead of separate theater platforms</dd></div>
+          </dl>
+        </article>
+        <button class="card__toggle" type="button" aria-expanded="false">
+          <span class="visually-hidden">Open CineByte</span>
+        </button>
+      </li>
+
+      <li class="card card--imunanak">
+        <article class="card__face" aria-labelledby="imunanak-title">
+          <img class="card__paper" src="assets/img/projects/paper-grey.webp" alt="">
+          <h2 class="part card__title" id="imunanak-title">IMUNANAK</h2>
+          <div class="part card__shot"><img src="assets/img/projects/shot-imunanak.webp" alt="Imunanak home page: a child immunization schedule with a vaccine photo"></div>
+          <p class="part card__tags">Web, HTML, Tailwind CSS</p>
+          <p class="part card__desc">A responsive child immunization schedule that helps parents track what's due, clearly.</p>
+          <dl class="part card__details">
+            <div><dt>Format :</dt> <dd>Responsive web app</dd></div>
+            <div><dt>For :</dt> <dd>Parents tracking immunization schedules</dd></div>
+            <div><dt>Tools :</dt> <dd>HTML, Tailwind CSS</dd></div>
+          </dl>
+        </article>
+        <button class="card__toggle" type="button" aria-expanded="false">
+          <span class="visually-hidden">Open Imunanak</span>
+        </button>
+      </li>
+
+      <li class="card card--rsto">
+        <article class="card__face" aria-labelledby="rsto-title">
+          <img class="card__paper" src="assets/img/projects/paper-blue.webp" alt="">
+          <h2 class="part card__title" id="rsto-title">Rsto</h2>
+          <div class="part card__shot"><img src="assets/img/projects/shot-rsto.webp" alt="Rsto app screens: staff login, dashboard, menu catalog and category data"></div>
+          <p class="part card__tags">Web, Figma, Mobile, Database</p>
+          <p class="part card__desc">A restaurant management system and Figma prototype, backed by a relational database for orders, menu items and operational records.</p>
+          <dl class="part card__details">
+            <div><dt>Format :</dt> <dd>Team-built system and prototype</dd></div>
+            <div><dt>Data :</dt> <dd>Orders, menu items, operational records</dd></div>
+            <div><dt>Tools :</dt> <dd>MySQL / MariaDB, SQL, Figma</dd></div>
+          </dl>
+        </article>
+        <button class="card__toggle" type="button" aria-expanded="false">
+          <span class="visually-hidden">Open Rsto</span>
+        </button>
+      </li>
+    </ul>
+  </main>
+
+  <!-- dims and blurs everything behind the opened card; a click on it closes the card -->
+  <div class="shade" aria-hidden="true"></div>
+
+  <nav class="dock" aria-label="Main">
+    <ul class="dock__list">
+      <li>
+        <a class="dock__link" href="index.html" aria-label="Home">
+          <img src="assets/icons/home.svg" alt="">
+        </a>
+      </li>
+      <li>
+        <a class="dock__link" href="projects.html" aria-current="page">
+          <img src="assets/icons/projects.svg" alt="">
+          <span>Projects</span>
+        </a>
+      </li>
+      <li>
+        <a class="dock__link" href="about.html" aria-label="About me">
+          <img src="assets/icons/about.svg" alt="">
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <script src="js/unit.js"></script>
+  <script src="js/line-tile-projects.js"></script>
+  <script src="js/smoke-line.js"></script>
+  <script src="js/projects.js"></script>
+</body>
+</html>

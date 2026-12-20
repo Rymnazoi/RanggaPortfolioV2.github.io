@@ -1,0 +1,252 @@
+/* ==========================================================================
+   Projects page: the three cards and their zoom. The shared parts are in subpage.css.
+   ========================================================================== */
+
+body.page-projects {
+  --backdrop: url("../assets/img/projects/background.webp");
+}
+.line {
+  --line-h: 351;
+  --y: 18;
+}
+
+/* the stage adds no box of its own: a fixed or transformed wrapper would trap the
+   cards beneath the blur layer, so title and cards are placed on the screen directly */
+.stage {
+  display: contents;
+}
+
+/* ---- Cards ------------------------------------------------------------------ */
+
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* a card is a box the size of its paper picture; zooming moves and scales this box */
+.card {
+  --cs: 1; /* how much the whole card is shrunk (phones) */
+  position: fixed;
+  z-index: 5;
+  left: calc(var(--ox) + var(--cx) * var(--u));
+  top: calc(var(--oy) + var(--cy) * var(--u));
+  width: calc(var(--cw) * var(--u));
+  height: calc(var(--ch) * var(--u));
+  pointer-events: auto;
+  transition:
+    translate 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card--cinebyte { --cx: 0;    --cy: 89;  --cw: 573.438; --ch: 711.986; }
+.card--imunanak { --cx: 481;  --cy: 149; --cw: 609.409; --ch: 659.424; }
+.card--rsto     { --cx: 1044; --cy: 89;  --cw: 573.438; --ch: 711.986; }
+
+.card.is-raised { z-index: 50; }
+.card.is-open {
+  translate: var(--zx) var(--zy);
+  scale: var(--zs);
+}
+
+/* the face pops on hover; it is separate from the box so the two never fight */
+.card__face {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 55%;
+  transition:
+    scale 0.35s cubic-bezier(0.34, 1.6, 0.5, 1),
+    filter 0.3s ease-out;
+}
+.card__paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@media (hover: hover) {
+  .card:not(.is-open):hover { z-index: 10; }
+  .card:not(.is-open):hover .card__face {
+    scale: 1.055;
+    filter: drop-shadow(0 calc(18 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, 0.38));
+  }
+}
+.card:has(.card__toggle:focus-visible) .card__face {
+  scale: 1.055;
+  filter: drop-shadow(0 calc(18 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, 0.38));
+}
+.card.is-open .card__face {
+  filter: drop-shadow(0 calc(26 * var(--u)) calc(34 * var(--u)) rgba(0, 0, 0, 0.5));
+}
+
+/* invisible button over the whole card: keyboard and screen-reader access */
+.card__toggle {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+.card.is-open .card__toggle { cursor: zoom-out; }
+.card__toggle:focus-visible {
+  outline: calc(3 * var(--u)) solid var(--color-white);
+  outline-offset: calc(-6 * var(--u));
+  border-radius: calc(14 * var(--u));
+}
+
+/* ---- Card content: every part is centred on a point and tilted as in the design - */
+
+.part {
+  position: absolute;
+  left: calc(var(--px) * var(--u));
+  top: calc(var(--py) * var(--u));
+  width: calc(var(--pw) * var(--u));
+  height: calc(var(--ph) * var(--u));
+  margin: 0;
+  translate: -50% -50%;
+  rotate: calc(var(--pr) * 1deg);
+  pointer-events: none;
+}
+
+.card__title {
+  --pw: 207.523; --ph: 42.38;
+  font-size: calc(33.244 * var(--u));
+  font-weight: 700;
+  line-height: normal;
+  text-align: center;
+  white-space: nowrap;
+}
+.card__shot {
+  overflow: hidden;
+  box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, 0.12);
+}
+/* by default the picture fills its frame; a card can set --iw / --il / --it to
+   place it at an exact size and offset (artboard units) instead, as in the design */
+.card__shot img {
+  position: absolute;
+  left: calc(var(--il, 0) * var(--u));
+  top: calc(var(--it, 0) * var(--u));
+  width: calc(var(--iw, var(--pw)) * var(--u));
+  height: auto;
+  min-height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.card__tags,
+.card__desc {
+  --pw: 335.058; --ph: 96.006;
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+  line-height: normal;
+}
+.card__details {
+  --pw: 351.544; --ph: 96.006;
+  font-size: calc(12 * var(--u));
+  font-weight: 400;
+  line-height: calc(24 * var(--u));
+}
+.card__details div { display: block; }
+.card__details dt,
+.card__details dd { display: inline; margin: 0; }
+
+/* CineByte */
+.card--cinebyte .card__title   { --px: 267.15; --py: 146.64; --pr: -4.07; }
+.card--cinebyte .card__shot    { --px: 283.22; --py: 271.91; --pw: 344.079; --ph: 199.951; --pr: -4.25; }
+.card--cinebyte .card__tags    { --px: 281.41; --py: 444.32; --pr: -3.91; }
+.card--cinebyte .card__desc    { --px: 284.41; --py: 487.32; --pr: -3.91; }
+.card--cinebyte .card__details { --px: 302.64; --py: 623.91; --pr: -3.91; }
+/* Rsto shares the CineByte layout */
+.card--rsto .card__title   { --px: 267.15; --py: 146.64; --pr: -4.07; }
+.card--rsto .card__shot    { --px: 280.68; --py: 272.76; --pw: 345; --ph: 197; --pr: -4.25; }
+.card--rsto .card__tags    { --px: 281.41; --py: 444.32; --pr: -3.91; }
+.card--rsto .card__desc    { --px: 284.41; --py: 487.32; --pr: -3.91; }
+.card--rsto .card__details { --px: 302.64; --py: 623.91; --pr: -3.91; }
+/* Imunanak */
+.card--imunanak .card__title   { --px: 348.25; --py: 95.48;  --pr: 5.18; }
+.card--imunanak .card__shot    { --px: 335.08; --py: 231.04; --pw: 338.158; --ph: 237.689; --pr: 5.11; --iw: 351.9; --il: -4; --it: -16; }
+.card--imunanak .card__tags    { --px: 311.9;  --py: 410.58; --pr: 4.7;  line-height: calc(23 * var(--u)); }
+.card--imunanak .card__desc    { --px: 304.9;  --py: 453.58; --pr: 4.7;  line-height: calc(23 * var(--u)); }
+.card--imunanak .card__details { --px: 305.17; --py: 542.52; --pr: 4.79; }
+
+/* the dock sits above the cards but below the blur, so an opened card covers it */
+body.page-projects .dock { z-index: 30; }
+
+/* ---- Zoom backdrop ----------------------------------------------------------- */
+
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(8, 24, 48, 0);
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  pointer-events: none;
+  transition:
+    background-color 0.5s ease-out,
+    -webkit-backdrop-filter 0.5s ease-out,
+    backdrop-filter 0.5s ease-out;
+}
+body.has-open .shade {
+  background: rgba(8, 24, 48, 0.28);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+  cursor: zoom-out;
+}
+
+/* ---- Phones: one column of smaller cards, the page scrolls --------------------- */
+
+@media (max-aspect-ratio: 1 / 1) {
+  .line { --y: 70; }
+
+  .stage {
+    display: block;
+    width: calc(var(--W) * var(--u));
+    margin: 0 auto;
+    padding: calc(24 * var(--u)) 0 calc(130 * var(--u));
+    pointer-events: none;
+  }
+  .title {
+    position: relative; /* a positioned element, so it paints above the fixed backdrop */
+    left: auto;
+    top: auto;
+    margin: 0 0 calc(18 * var(--u));
+    font-size: calc(58 * var(--u));
+    text-align: center;
+  }
+  .cards {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(20 * var(--u));
+  }
+  .card {
+    --cs: 0.56;
+    position: relative;
+    left: auto;
+    top: auto;
+    width: calc(var(--cw) * var(--cs) * var(--u));
+    height: calc(var(--ch) * var(--cs) * var(--u));
+  }
+  .card__face {
+    inset: auto;
+    left: 0;
+    top: 0;
+    width: calc(var(--cw) * var(--u));
+    height: calc(var(--ch) * var(--u));
+    transform-origin: 0 0;
+    scale: var(--cs);
+  }
+  .card__face { --pop: 1.04; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card__face,
+  .shade { transition-duration: 0.01s; }
+}

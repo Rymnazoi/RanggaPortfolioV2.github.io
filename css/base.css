@@ -1,0 +1,109 @@
+/* ==========================================================================
+   Base: fonts, design tokens, reset
+   ========================================================================== */
+
+@font-face {
+  font-family: "OPTIZither";
+  src: url("../assets/fonts/OPTIZither.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pixelta";
+  src: url("../assets/fonts/Pixelta.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "League Spartan";
+  src: url("../assets/fonts/league-spartan-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "League Spartan";
+  src: url("../assets/fonts/league-spartan-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../assets/fonts/PlusJakartaSans-Variable.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --color-ink: #231f20;
+  --color-white: #fff;
+
+  /* The scene is drawn on a fixed artboard (same as the Figma frame) and scaled
+     with one unit: --u = how many screen pixels one artboard pixel is worth.
+     Portrait screens switch to a separate, phone-sized artboard (see scene.css). */
+  --W: 1600;
+  --H: 900;
+  --vh: 100vh;
+  --u: min(calc(100vw / var(--W)), calc(var(--vh) / var(--H)));
+
+  --font-display: "OPTIZither", serif;
+  --font-pixel: "Pixelta", monospace;
+  --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-label: "League Spartan", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --vh: 100dvh;
+  }
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  :root {
+    --W: 390;
+    --H: 844;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font-family: var(--font-ui);
+}
+
+img {
+  display: block;
+  max-width: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px dashed var(--color-white);
+  outline-offset: 6px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

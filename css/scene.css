@@ -1,0 +1,294 @@
+/* ==========================================================================
+   Scene: every element is placed in artboard units (see --u in base.css).
+
+   Items are positioned from three layers so the picture can hug the screen
+   edges on wide displays:
+     .layer--left   artboard x = 0    sits on the left screen edge
+     .layer--center artboard centred in the screen
+     .layer--right  artboard x = W    sits on the right screen edge
+   Layers never create a stacking context, so z-index below works across them
+   and the overlay blend modes can see the background.
+   ========================================================================== */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--color-ink) url("../assets/img/background.webp") center / cover no-repeat;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  --oy: calc((var(--vh) - var(--H) * var(--u)) / 2);
+}
+.layer--left   { --ox: 0px; }
+.layer--center { --ox: calc((100vw - var(--W) * var(--u)) / 2); }
+.layer--right  { --ox: calc(100vw - var(--W) * var(--u)); }
+
+/* ---- Item placement ----------------------------------------------------- */
+
+.item {
+  position: absolute;
+  left: calc(var(--ox) + var(--x) * var(--u));
+  top: calc(var(--oy) + var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  margin: 0;
+}
+
+/* text items are placed by their centre point and tilted */
+.item--text {
+  left: calc(var(--ox) + var(--cx) * var(--u));
+  top: calc(var(--oy) + var(--cy) * var(--u));
+  width: auto;
+  translate: -50% -50%;
+  rotate: var(--r, 0deg);
+  font-size: calc(var(--fs) * var(--u));
+  line-height: var(--lh, normal);
+  white-space: nowrap;
+}
+
+.item img {
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* ---- Stacking order (bottom to top, as in the Figma file) ---------------- */
+
+.cloud     { z-index: 1; }
+.name      { z-index: 2; }
+.tagline   { z-index: 3; }
+.light     { z-index: 4; }
+.line      { z-index: 5; }
+.sticker   { z-index: 6; }
+.link,
+.cat       { z-index: 7; }
+.vignette  { z-index: 8; }
+
+/* ---- Static elements ----------------------------------------------------- */
+
+.name h1 { margin: 0; }
+/* the grain on the lettering is a still texture (same as the Figma noise effect) */
+.name img { filter: url(#grain-name); }
+
+.tagline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: transparent;
+  background: linear-gradient(0.453deg, rgb(243, 0, 4) -14.99%, rgb(239, 181, 21) 118.61%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 calc(23 * var(--u)) rgba(0, 0, 0, 0.6));
+  --lh: 0.914; /* line box = 145.9px at 159.6px, as in the Figma text layer */
+}
+
+.light,
+.vignette {
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* ---- Curvy line: a seamless tile that flows right to left ----------------
+   The tile is a mask; the yellow-to-orange gradient stays put on the screen
+   while the shape slides through it. --ls scales the whole line (phones). */
+
+.line {
+  --ls: 1;
+  --tile: calc(1600 * var(--ls) * var(--u));
+  left: 0;
+  top: calc(var(--oy) + var(--y) * var(--u));
+  width: 100%;
+  height: calc(360 * var(--ls) * var(--u));
+  background: linear-gradient(
+    135deg,
+    #f4f08b calc((var(--ox) + 593.5 * var(--ls) * var(--u)) / 1.4142),
+    #f27419 calc((var(--ox) + 1526.7 * var(--ls) * var(--u)) / 1.4142)
+  );
+  -webkit-mask: var(--line-mask) var(--ox) 0 / var(--tile) 100% repeat-x;
+  mask: var(--line-mask) var(--ox) 0 / var(--tile) 100% repeat-x;
+  animation: flow 16s linear infinite;
+}
+
+/* once js/smoke-line.js is running, its canvas draws the line instead */
+.line.is-smoke {
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+  animation: none;
+}
+.line .smoke {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+@keyframes flow {
+  to {
+    -webkit-mask-position: calc(var(--ox) - var(--tile)) 0;
+    mask-position: calc(var(--ox) - var(--tile)) 0;
+  }
+}
+
+/* ---- Clouds: drift right to left, behind the line and slower than it ------ */
+
+.morph-canvas {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+/* the plain picture stays in the layout (it gives the cloud its size) but the shader draws instead */
+.is-morph > img { visibility: hidden; }
+
+.cloud {
+  left: 0;
+  pointer-events: none;
+  animation: drift var(--drift-time) linear var(--drift-delay) infinite;
+}
+
+@keyframes drift {
+  from { translate: 100vw 0; }
+  to   { translate: calc(var(--w) * var(--u) * -1) 0; }
+}
+
+/* ---- Links: VOX static, a stop-motion tilt, and a pop on hover ----------- */
+
+.link {
+  pointer-events: auto;
+  font-family: var(--font-pixel);
+  color: var(--color-white);
+  /* Pixelta defines no underline metrics, so thickness and offset are set here */
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.1em;
+  text-decoration-skip-ink: none;
+  filter: url(#vox-link);
+  /* --r is the resting angle, --r-cut the angle it snaps to */
+  animation: tilt-cut 4.2s step-end var(--tilt-delay, 0s) infinite;
+  transition: scale 0.35s cubic-bezier(0.34, 1.7, 0.5, 1), text-shadow 0.2s;
+}
+.link--projects { text-shadow: 0 calc(4.918 * var(--u)) calc(9.96 * var(--u)) rgba(0, 0, 0, 0.25); }
+.link--about    { text-shadow: 0 0 calc(32.621 * var(--u)) rgba(0, 0, 0, 0.42); --tilt-delay: -2.1s; }
+
+@keyframes tilt-cut {
+  0%, 78%  { rotate: var(--r); }
+  79%, 84% { rotate: var(--r-cut); }
+  85%, 90% { rotate: var(--r); }
+  91%, 95% { rotate: var(--r-cut); }
+  96%, 100% { rotate: var(--r); }
+}
+
+/* hover or keyboard focus: every animation stops and the link pops out */
+.link:hover,
+.link:focus-visible {
+  animation: none;
+  filter: none;
+  scale: 1.14;
+  text-shadow: 0 calc(10 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, 0.55);
+}
+
+.vox-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ---- Floating + draggable items ------------------------------------------ */
+
+.draggable {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  /* --dx / --dy: drag offset in artboard units, --rot: tilt in degrees (draggable.js) */
+  translate: calc(var(--dx, 0) * var(--u)) calc(var(--dy, 0) * var(--u));
+  rotate: calc(var(--rot, 0) * 1deg);
+}
+
+.draggable.is-dragging {
+  cursor: grabbing;
+}
+
+.float {
+  position: relative;
+  animation: float var(--float-time, 6s) ease-in-out var(--float-delay, 0s) infinite alternate;
+}
+.is-dragging .float {
+  animation-play-state: paused;
+  scale: 1.05;
+  filter: drop-shadow(0 calc(14 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, 0.35));
+  transition: scale 0.15s ease-out;
+}
+
+@keyframes float {
+  from { transform: translateY(calc(var(--u) * -9)) rotate(-1.4deg); }
+  to   { transform: translateY(calc(var(--u) *  9)) rotate(1.4deg); }
+}
+
+/* grouped stickers: children are placed in % of the group box */
+.group > img { position: absolute; }
+.ball .ball__star   { inset: 0; width: 100%; height: 100%; }
+.ball .ball__image  { left: 2.36%; top: 10.19%; width: 89.94%; }
+.ball .float,
+.laptop .float      { aspect-ratio: var(--ratio); }
+.laptop .laptop__burst { left: 16.43%; top: 0; width: 83.57%; rotate: 18.03deg; }
+.laptop .laptop__image { left: 0; top: 9.96%; width: 89.46%; }
+
+/* ---- Artboard coordinates ------------------------------------------------- */
+
+/* desktop (1600 x 900) */
+.name            { --x: 392.33;  --y: 357.3;   --w: 814.7; }
+.tagline         { --cx: 816.7;  --cy: 460.5;  --fs: 159.633; --r: 1.02deg; }
+.light           { --x: -66.6;   --y: -280.1;  --w: 1696.94; }
+.line            { --y: 0; }
+.link--projects  { --cx: 444;    --cy: 178.77; --fs: 122.352; --r: -5deg; --r-cut: 5deg; }
+.link--about     { --cx: 1151.29; --cy: 179.3; --fs: 121.575; --r: 5deg;  --r-cut: -5deg; }
+.cat             { --x: 1015;    --y: 228;     --w: 114.785; }
+.cow             { --x: 1235;    --y: 585;     --w: 307.555; }
+.ball            { --x: 132.6;   --y: 251.8;   --w: 220.3;  --ratio: 296 / 265; }
+.gamepad         { --x: 0;       --y: 511;     --w: 441.5; }
+.laptop          { --x: 1253.21; --y: 267.5;   --w: 283.01; --ratio: 283.01 / 193.21; }
+.vignette--left  { --x: 0;       --y: 0;       --w: 1228; }
+.vignette--right { --x: 371;     --y: 0;       --w: 1229; }
+
+.cloud--a { --x: 337.5; --w: 346.8; top: calc(var(--oy) + 131.6 * var(--u)); --drift-time: 95s;  --drift-delay: -61.6s; }
+.cloud--b { --x: 858.4; --w: 296.6; top: calc(var(--oy) + 153.5 * var(--u)); --drift-time: 120s; --drift-delay: -46.9s; }
+.cloud--c { --x: 1029.8; --w: 90.5; top: calc(var(--oy) + 25.1 * var(--u));  --drift-time: 160s; --drift-delay: -54s; }
+
+/* phone / portrait (390 x 844) */
+@media (max-aspect-ratio: 1 / 1) {
+  .name            { --x: 25;    --y: 380;  --w: 340; }
+  .tagline         { --cx: 202;  --cy: 422; --fs: 66; }
+  .light           { --x: -300;  --y: -11;   --w: 1000; }
+  .line            { --ls: 0.62; --y: 36; }
+  .link--projects  { --cx: 128;  --cy: 118; --fs: 52; }
+  .link--about     { --cx: 258;  --cy: 222; --fs: 52; }
+  .cat             { --x: 158;   --y: 272;  --w: 66; }
+  .cow             { --x: 238;   --y: 590;  --w: 145; }
+  .ball            { --x: 14;    --y: 258;  --w: 118; }
+  .gamepad         { --x: -34;   --y: 580;  --w: 250; }
+  .laptop          { --x: 226;   --y: 262;  --w: 150; }
+  .vignette--left  { --x: 0;     --y: 330;  --w: 600; }
+  .vignette--right { --x: -210;  --y: 330;  --w: 600; }
+
+  .cloud--a { --w: 190; top: calc(var(--oy) + 150 * var(--u)); }
+  .cloud--b { --w: 160; top: calc(var(--oy) + 300 * var(--u)); }
+  .cloud--c { --w: 56;  top: calc(var(--oy) + 60 * var(--u)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float,
+  .line,
+  .link { animation: none; }
+  /* clouds hold still at their spot in the picture */
+  .cloud { animation: none; translate: calc(var(--ox) + var(--x) * var(--u)) 0; }
+}

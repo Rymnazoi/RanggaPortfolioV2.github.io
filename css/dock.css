@@ -1,0 +1,58 @@
+/* ==========================================================================
+   Dock: the rounded navigation bar at the bottom
+   ========================================================================== */
+
+/* the dock is sized in its own unit so phones can shrink it */
+.dock {
+  --dock-u: var(--u);
+  position: fixed;
+  z-index: 1000;
+  bottom: calc(23 * var(--dock-u));
+  left: 50%;
+  translate: -50% 0;
+  width: calc(256 * var(--dock-u));
+  height: calc(64 * var(--dock-u));
+  border-radius: calc(31.179 * var(--dock-u));
+  background: linear-gradient(to right, #e33030, #e4cd74);
+  overflow: clip;
+}
+
+.dock__list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(26.256 * var(--dock-u));
+  height: 100%;
+  margin: 0;
+  padding: calc(6.564 * var(--dock-u)) calc(26.256 * var(--dock-u));
+  list-style: none;
+}
+
+.dock__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(44.308 * var(--dock-u));
+  font-size: calc(14.904 * var(--dock-u));
+  font-weight: 700;
+  line-height: normal;
+  color: var(--color-white);
+  transition: scale 0.15s ease-out;
+}
+.dock__link:hover,
+.dock__link:focus-visible {
+  scale: 1.12;
+}
+.dock__link img {
+  width: calc(29.538 * var(--dock-u));
+  height: calc(29.538 * var(--dock-u));
+}
+.dock__link:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  .dock {
+    --dock-u: calc(var(--u) * 0.8);
+  }
+}

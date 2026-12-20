@@ -1,0 +1,164 @@
+/* ==========================================================================
+   Shared by the inner pages (Projects, About): the picture behind everything, the
+   flowing line, the soft light and edge shading, the title and the back button.
+   Same artboard system as the home page (see base.css): everything is placed in
+   artboard units and scaled by --u. Each page sets --backdrop and, on .line,
+   --line-h (tile height in units) and --y (its top in units).
+   ========================================================================== */
+
+:root {
+  --ox: calc((100vw - var(--W) * var(--u)) / 2);
+  --oy: calc((var(--vh) - var(--H) * var(--u)) / 2);
+}
+
+body.subpage {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: #000;
+}
+
+/* ---- Backdrop layers (all fixed, stacked below the cards) -------------------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  /* the export is the 1600x900 frame, so it is centred like the artboard */
+  background: var(--color-ink) var(--backdrop) center / cover no-repeat;
+}
+
+.line {
+  --ls: 1;
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  top: calc(var(--oy) + var(--y) * var(--u));
+  width: 100%;
+  height: calc(var(--line-h) * var(--ls) * var(--u));
+  pointer-events: none;
+}
+.line .smoke {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+/* only used when WebGL is unavailable: the same shape, sliding instead of billowing */
+.line--css {
+  --tile: calc(1600 * var(--ls) * var(--u));
+  background: linear-gradient(
+    45deg,
+    #f4f08b calc((var(--ox) + 767.8 * var(--ls) * var(--u)) / 1.4142),
+    #f27419 calc((var(--ox) + 1700.8 * var(--ls) * var(--u)) / 1.4142)
+  );
+  -webkit-mask: var(--line-mask) var(--ox) 0 / var(--tile) 100% repeat-x;
+  mask: var(--line-mask) var(--ox) 0 / var(--tile) 100% repeat-x;
+  animation: line-flow 16s linear infinite;
+}
+@keyframes line-flow {
+  to {
+    -webkit-mask-position: calc(var(--ox) - var(--tile)) 0;
+    mask-position: calc(var(--ox) - var(--tile)) 0;
+  }
+}
+
+/* soft light and edge darkening, blended over the picture like the Figma overlays */
+.glow,
+.shade-edge {
+  position: fixed;
+  z-index: 2;
+  max-width: none;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+.glow {
+  width: calc(2324.9 * var(--u));
+}
+.glow--left {
+  left: calc(var(--ox) + -803.7 * var(--u));
+  top: calc(var(--oy) + -502.5 * var(--u));
+}
+.glow--right {
+  left: calc(var(--ox) + 451.3 * var(--u));
+  top: calc(var(--oy) + -807.6 * var(--u));
+}
+.shade-edge {
+  z-index: 3;
+  top: 0;
+  height: 100vh;
+  height: var(--vh);
+  object-fit: fill; /* the soft shading may stretch a little on tall screens, never end in a hard edge */
+}
+/* pinned to the screen edges (not to the artboard), so the shading reaches the
+   very edge of any window shape */
+.shade-edge--left  { left: 0;  width: calc(1228 * var(--u)); }
+.shade-edge--right { right: 0; width: calc(1229 * var(--u)); }
+
+/* ---- Title and back button ----------------------------------------------- */
+
+.title {
+  position: fixed;
+  z-index: 5;
+  left: calc(var(--ox) + 597 * var(--u));
+  top: calc(var(--oy) + 29.33 * var(--u));
+  margin: 0;
+  font: 400 calc(122.352 * var(--u)) / normal var(--font-pixel);
+  color: var(--color-white);
+  white-space: nowrap;
+  /* Pixelta defines no underline metrics, so thickness and offset are set here */
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.1em;
+  text-decoration-skip-ink: none;
+  text-shadow: 0 calc(4.918 * var(--u)) calc(9.96 * var(--u)) rgba(0, 0, 0, 0.25);
+}
+
+.back {
+  position: fixed;
+  z-index: 6;
+  left: calc(var(--ox) + 1408 * var(--u));
+  top: calc(var(--oy) + 17 * var(--u));
+  width: calc(109 * var(--u));
+  transition: translate 0.2s ease-out, scale 0.2s ease-out;
+}
+.back img {
+  display: block;
+  width: 100%;
+}
+.back:hover,
+.back:focus-visible {
+  translate: calc(-6 * var(--u)) 0;
+  scale: 1.08;
+}
+
+/* ---- Phones ------------------------------------------------------------------ */
+
+@media (max-aspect-ratio: 1 / 1) {
+  body.subpage { overflow-x: hidden; overflow-y: auto; }
+  body.subpage.has-open { overflow: hidden; }
+
+  .line { --ls: 0.5; }
+  .glow--left  { left: calc(var(--ox) + -700 * var(--u)); top: calc(var(--oy) + -300 * var(--u)); }
+  .glow--right { left: calc(var(--ox) + -200 * var(--u)); top: calc(var(--oy) + 300 * var(--u)); }
+  .shade-edge { display: none; }
+
+  .back {
+    left: auto;
+    right: calc(var(--ox) + 14 * var(--u));
+    top: calc(var(--oy) + 14 * var(--u));
+    width: calc(56 * var(--u));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line--css { animation: none; }
+}
+
+/* the shader-drawn clouds (js/cloud-morph.js) replace their plain picture */
+.morph-canvas {
+  position: absolute;
+  z-index: 0;
+  max-width: none;
+  pointer-events: none;
+}
+.is-morph > img { visibility: hidden; }

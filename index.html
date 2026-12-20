@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rangga Sukma Aditya | Portfolio</title>
+  <meta name="description" content="Portfolio of Rangga Sukma Aditya, Informatics Engineering student.">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/line-mask.css">
+  <link rel="stylesheet" href="css/scene.css">
+  <link rel="stylesheet" href="css/dock.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <!-- Noise filters. #grain-name is a fixed texture; #vox-link is VOX static whose
+       seed is re-rolled several times a second (js/vox.js).
+       data-freq / data-scale are the values at artboard scale 1. -->
+  <svg class="vox-defs" aria-hidden="true" focusable="false">
+    <filter id="grain-name" x="-5%" y="-15%" width="110%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.522" numOctaves="3" seed="5211" result="noise" data-freq="0.522"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.41" data-scale="5.41" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="vox-link" x="-5%" y="-15%" width="110%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="1" result="noise" data-freq="0.22" data-animated/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" data-scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <main class="scene">
+    <!-- centre of the artboard -->
+    <div class="layer layer--center">
+      <div class="item name">
+        <h1><img src="assets/img/name-text.svg" width="815" height="202" alt="Rangga Sukma Aditya"></h1>
+      </div>
+      <p class="item item--text tagline">Portfolio</p>
+
+      <div class="item cloud cloud--a" aria-hidden="true"><img src="assets/img/cloud-a.png" alt=""></div>
+      <div class="item cloud cloud--b" aria-hidden="true"><img src="assets/img/cloud-b.png" alt=""></div>
+      <div class="item cloud cloud--c" aria-hidden="true"><img src="assets/img/cloud-c.png" alt=""></div>
+
+      <img class="item light" src="assets/img/light.svg" alt="">
+      <div class="item line" aria-hidden="true"></div>
+
+      <nav aria-label="Sections">
+        <a class="item item--text link link--projects" href="projects.html">PROJECTS</a>
+        <a class="item item--text link link--about" href="about.html">ABOUT ME</a>
+      </nav>
+
+      <div class="item sticker cat draggable" data-draggable>
+        <img class="float" style="--float-time: 5.2s; --float-delay: -1.4s" src="assets/img/cat.png" alt="">
+      </div>
+    </div>
+
+    <!-- left screen edge -->
+    <div class="layer layer--left">
+      <div class="item sticker ball draggable" data-draggable>
+        <div class="float group" style="--float-time: 5.8s; --float-delay: -2s">
+          <img class="ball__star" src="assets/img/star.svg" alt="">
+          <img class="ball__image" src="assets/img/basketball.png" alt="">
+        </div>
+      </div>
+      <div class="item sticker gamepad draggable" data-draggable>
+        <img class="float" style="--float-time: 7s; --float-delay: -4s" src="assets/img/gamepad.png" alt="">
+      </div>
+      <img class="item vignette vignette--left" src="assets/img/vignette-left.svg" alt="">
+    </div>
+
+    <!-- right screen edge -->
+    <div class="layer layer--right">
+      <div class="item sticker laptop draggable" data-draggable>
+        <div class="float group" style="--float-time: 6.2s; --float-delay: -1s">
+          <img class="laptop__burst" src="assets/img/laptop-burst.svg" alt="">
+          <img class="laptop__image" src="assets/img/laptop.png" alt="">
+        </div>
+      </div>
+      <div class="item sticker cow draggable" data-draggable>
+        <img class="float" style="--float-time: 6.6s; --float-delay: -3s" src="assets/img/cow.png" alt="">
+      </div>
+      <img class="item vignette vignette--right" src="assets/img/vignette-right.svg" alt="">
+    </div>
+  </main>
+
+  <nav class="dock" aria-label="Main">
+    <ul class="dock__list">
+      <li>
+        <a class="dock__link" href="index.html" aria-current="page">
+          <img src="assets/icons/home.svg" alt="">
+          <span>Home</span>
+        </a>
+      </li>
+      <li>
+        <a class="dock__link" href="projects.html" aria-label="Projects">
+          <img src="assets/icons/projects.svg" alt="">
+        </a>
+      </li>
+      <li>
+        <a class="dock__link" href="about.html" aria-label="About me">
+          <img src="assets/icons/about.svg" alt="">
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <script src="js/unit.js"></script>
+  <script src="js/draggable.js"></script>
+  <script src="js/vox.js"></script>
+  <script src="js/line-tile.js"></script>
+  <script src="js/smoke-line.js"></script>
+  <script src="js/cloud-tex-home.js"></script>
+  <script src="js/cloud-morph.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
